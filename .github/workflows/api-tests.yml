@@ -1,0 +1,38 @@
+name: API Tests
+
+# Manual trigger, tests require a running Prosebird instance on localhost:3000.
+# On a self-hosted runner with Prosebird running, change to: on: [push, pull_request]
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    name: Publish Report to GitHub Pages
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Stage report for Pages
+        run: |
+          mkdir -p _site
+          cp reports/report.html _site/index.html
+
+      - name: Upload report for Pages deployment
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site/
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

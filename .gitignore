@@ -1,0 +1,9 @@
+node_modules/
+.env
+environments/local.postman_environment.json
+environments/production.postman_environment.json
+
+qa-insights.md
+qa-plan.md
+
+_site/

@@ -1,0 +1,1128 @@
+{
+  "info": {
+    "_postman_id": "a1234567-b89c-4def-8012-3456789abcde",
+    "name": "Prosebird API Tests",
+    "description": "REST API test suite for Prosebird. Covers authentication, script management, recording sessions, billing, usage, and onboarding. Includes [SECURITY] cases that demonstrate the client-enforced-only trust boundary vulnerability: endpoints that accept arbitrary userId values with no server-side token verification.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Collection 1 - Auth",
+      "item": [
+        {
+          "name": "Check existing email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response time is under 2000ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "pm.test(\"Existing email returns exists: true\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"exists\", true);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/auth/check-email?email={{test_user_email}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "check-email"],
+              "query": [
+                {"key": "email", "value": "{{test_user_email}}"}
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Check new email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response time is under 2000ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "pm.test(\"New email returns exists: false\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"exists\", false);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/auth/check-email?email=api-test-newuser@example.com",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "check-email"],
+              "query": [
+                {"key": "email", "value": "api-test-newuser@example.com"}
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Check invalid email format",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Invalid email format - no validation (returns 200 with exists: false)\", function () {",
+                  "    // Expected: 400 with a validation error",
+                  "    // Actual: 200, endpoint does not validate the email param format",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json()).to.have.property(\"exists\", false);",
+                  "});",
+                  "pm.test(\"Response time is under 2000ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/auth/check-email?email=invalid",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "check-email"],
+              "query": [
+                {"key": "email", "value": "invalid"}
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Check empty email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Missing email parameter - no validation (returns 200 with exists: false)\", function () {",
+                  "    // Expected: 400, missing required parameter should be rejected",
+                  "    // Actual: 200, endpoint returns exists: false with no error",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json()).to.have.property(\"exists\", false);",
+                  "});",
+                  "pm.test(\"Response time is under 2000ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/auth/check-email",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "check-email"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Collection 2 - Scripts",
+      "item": [
+        {
+          "name": "Create script",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response time is under 3000ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});",
+                  "pm.test(\"Response contains scriptId\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"scriptId\");",
+                  "    pm.environment.set(\"created_script_id\", body.scriptId);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userId\": \"{{test_user_id}}\"}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "url": {
+              "raw": "{{base_url}}/api/scripts/create",
+              "host": ["{{base_url}}"],
+              "path": ["api", "scripts", "create"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create script - missing userId",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Missing userId crashes with 500 - no input validation\", function () {",
+                  "    // Expected: 400 with a validation error",
+                  "    // Actual: 500, handler crashes when userId is undefined",
+                  "    pm.response.to.have.status(500);",
+                  "});",
+                  "pm.test(\"Response time is under 2000ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "url": {
+              "raw": "{{base_url}}/api/scripts/create",
+              "host": ["{{base_url}}"],
+              "path": ["api", "scripts", "create"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create script - no subscription",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "pm.test(\"Response time is under 2000ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "pm.test(\"Subscription gate is enforced server-side\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\", \"Subscription required\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userId\": \"{{test_user_no_sub_id}}\"}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "url": {
+              "raw": "{{base_url}}/api/scripts/create",
+              "host": ["{{base_url}}"],
+              "path": ["api", "scripts", "create"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[SECURITY] Create script - no auth token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"[SECURITY] Server should require auth token - currently does not\", function () {",
+                  "    // Expected: 401 Unauthorized",
+                  "    // Actual: 200 OK - server creates script for arbitrary userId with no token verification",
+                  "    pm.response.to.have.status(200);",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"scriptId\");",
+                  "    pm.environment.set(\"security_script_id\", body.scriptId);",
+                  "});",
+                  "pm.test(\"Response time is under 3000ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userId\": \"{{test_user_id}}\"}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "url": {
+              "raw": "{{base_url}}/api/scripts/create",
+              "host": ["{{base_url}}"],
+              "path": ["api", "scripts", "create"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cleanup - Authenticate",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Auth token obtained for cleanup\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.environment.set(\"id_token\", pm.response.json().idToken);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"{{test_user_email}}\", \"password\": \"{{test_user_password}}\", \"returnSecureToken\": true}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "url": {
+              "raw": "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={{firebase_api_key}}",
+              "protocol": "https",
+              "host": ["identitytoolkit", "googleapis", "com"],
+              "path": ["v1", "accounts:signInWithPassword"],
+              "query": [
+                {"key": "key", "value": "{{firebase_api_key}}"}
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cleanup - Delete test script",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "if (!pm.environment.get(\"created_script_id\")) {",
+                  "    pm.environment.set(\"created_script_id\", \"cleanup-placeholder-no-op\");",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Test script deleted or not found\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]);",
+                  "});",
+                  "pm.environment.unset(\"created_script_id\");"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {"key": "Authorization", "value": "Bearer {{id_token}}"}
+            ],
+            "url": {
+              "raw": "https://firestore.googleapis.com/v1/projects/prosebird-9078d/databases/(default)/documents/scripts/{{created_script_id}}",
+              "protocol": "https",
+              "host": ["firestore", "googleapis", "com"],
+              "path": ["v1", "projects", "prosebird-9078d", "databases", "(default)", "documents", "scripts", "{{created_script_id}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cleanup - Delete [SECURITY] test script",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "if (!pm.environment.get(\"security_script_id\")) {",
+                  "    pm.environment.set(\"security_script_id\", \"cleanup-placeholder-no-op\");",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"[SECURITY] test script deleted or not found\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]);",
+                  "});",
+                  "pm.environment.unset(\"security_script_id\");",
+                  "pm.environment.unset(\"id_token\");"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {"key": "Authorization", "value": "Bearer {{id_token}}"}
+            ],
+            "url": {
+              "raw": "https://firestore.googleapis.com/v1/projects/prosebird-9078d/databases/(default)/documents/scripts/{{security_script_id}}",
+              "protocol": "https",
+              "host": ["firestore", "googleapis", "com"],
+              "path": ["v1", "projects", "prosebird-9078d", "databases", "(default)", "documents", "scripts", "{{security_script_id}}"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ,
+    {
+      "name": "Collection 3 - Recording",
+      "item": [
+        {
+          "name": "Init session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response time is under 5000ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+                  "});",
+                  "pm.test(\"Response contains allowed: true and AssemblyAI token\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"allowed\", true);",
+                  "    pm.expect(body).to.have.property(\"token\");",
+                  "    pm.expect(body.token).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userId\": \"{{test_user_id}}\"}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "url": {
+              "raw": "{{base_url}}/api/session/init",
+              "host": ["{{base_url}}"],
+              "path": ["api", "session", "init"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Init session - missing userId",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Missing userId returns 401\", function () {",
+                  "    // The endpoint checks for userId presence and returns 401 if missing.",
+                  "    // This is a validation check, not token verification. No auth token is ever required.",
+                  "    pm.response.to.have.status(401);",
+                  "    pm.expect(pm.response.json()).to.have.property(\"error\", \"Unauthorized\");",
+                  "});",
+                  "pm.test(\"Response time is under 2000ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "url": {
+              "raw": "{{base_url}}/api/session/init",
+              "host": ["{{base_url}}"],
+              "path": ["api", "session", "init"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Save recording",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response time is under 2000ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "pm.test(\"Response confirms take created with takeId\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"success\", true);",
+                  "    pm.expect(body).to.have.property(\"takeId\");",
+                  "    pm.expect(body.takeId).to.be.a(\"string\").and.not.empty;",
+                  "    pm.environment.set(\"recording_take_id\", body.takeId);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userId\": \"{{test_user_id}}\", \"scriptId\": \"test-script-api-col3\", \"takeData\": {\"sceneId\": \"test-scene-api\", \"sceneName\": \"API Test Scene\"}}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "url": {
+              "raw": "{{base_url}}/api/recording/save",
+              "host": ["{{base_url}}"],
+              "path": ["api", "recording", "save"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[SECURITY] Init session - no auth token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"[SECURITY] Server should require auth token - currently does not\", function () {",
+                  "    // Expected: 401 Unauthorized",
+                  "    // Actual: 200 OK, AssemblyAI token issued for arbitrary userId with no token verification.",
+                  "    // Any caller who knows a user's Firebase UID can harvest a transcription token on their behalf.",
+                  "    pm.response.to.have.status(200);",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"allowed\", true);",
+                  "    pm.expect(body).to.have.property(\"token\");",
+                  "});",
+                  "pm.test(\"Response time is under 5000ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userId\": \"{{test_user_id}}\"}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "url": {
+              "raw": "{{base_url}}/api/session/init",
+              "host": ["{{base_url}}"],
+              "path": ["api", "session", "init"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cleanup - Authenticate",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Auth token obtained for cleanup\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.environment.set(\"id_token\", pm.response.json().idToken);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"{{test_user_email}}\", \"password\": \"{{test_user_password}}\", \"returnSecureToken\": true}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "url": {
+              "raw": "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={{firebase_api_key}}",
+              "protocol": "https",
+              "host": ["identitytoolkit", "googleapis", "com"],
+              "path": ["v1", "accounts:signInWithPassword"],
+              "query": [
+                {"key": "key", "value": "{{firebase_api_key}}"}
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cleanup - Delete recording take",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "if (!pm.environment.get(\"recording_take_id\")) {",
+                  "    pm.environment.set(\"recording_take_id\", \"cleanup-placeholder-no-op\");",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Recording take deleted or not found\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]);",
+                  "});",
+                  "pm.environment.unset(\"recording_take_id\");",
+                  "pm.environment.unset(\"id_token\");"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {"key": "Authorization", "value": "Bearer {{id_token}}"}
+            ],
+            "url": {
+              "raw": "https://firestore.googleapis.com/v1/projects/prosebird-9078d/databases/(default)/documents/takes/{{recording_take_id}}",
+              "protocol": "https",
+              "host": ["firestore", "googleapis", "com"],
+              "path": ["v1", "projects", "prosebird-9078d", "databases", "(default)", "documents", "takes", "{{recording_take_id}}"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Collection 4 - Billing",
+      "item": [
+        {
+          "name": "Get subscription status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response time is under 5000ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+                  "});",
+                  "pm.test(\"Response contains isActive, usage, and limits\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"isActive\");",
+                  "    pm.expect(body).to.have.property(\"usage\");",
+                  "    pm.expect(body).to.have.property(\"limits\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/stripe/subscription-status?userId={{test_user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "stripe", "subscription-status"],
+              "query": [
+                {"key": "userId", "value": "{{test_user_id}}"}
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Check limits - script type",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response time is under 3000ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});",
+                  "pm.test(\"Script creation allowed - returns current usage and limit\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"allowed\", true);",
+                  "    pm.expect(body).to.have.property(\"current\");",
+                  "    pm.expect(body).to.have.property(\"limit\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userId\": \"{{test_user_id}}\", \"type\": \"script\"}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "url": {
+              "raw": "{{base_url}}/api/stripe/check-limits",
+              "host": ["{{base_url}}"],
+              "path": ["api", "stripe", "check-limits"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Check limits - take type",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response time is under 3000ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});",
+                  "pm.test(\"Take upload allowed - returns current usage and limit\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"allowed\", true);",
+                  "    pm.expect(body).to.have.property(\"current\");",
+                  "    pm.expect(body).to.have.property(\"limit\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userId\": \"{{test_user_id}}\", \"type\": \"take\", \"fileSize\": 1024}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "url": {
+              "raw": "{{base_url}}/api/stripe/check-limits",
+              "host": ["{{base_url}}"],
+              "path": ["api", "stripe", "check-limits"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Check limits - missing type",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Missing type returns 400 with validation error\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "    pm.expect(pm.response.json()).to.have.property(\"error\", \"Missing required fields\");",
+                  "});",
+                  "pm.test(\"Response time is under 2000ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userId\": \"{{test_user_id}}\"}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "url": {
+              "raw": "{{base_url}}/api/stripe/check-limits",
+              "host": ["{{base_url}}"],
+              "path": ["api", "stripe", "check-limits"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[SECURITY] Get subscription - another user's UID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"[SECURITY] Server should require auth token - currently does not\", function () {",
+                  "    // Expected: 403 Forbidden, subscription and billing data is private per-user",
+                  "    // Actual: 200 OK, any caller with a known UID can read another user's subscription data",
+                  "    pm.response.to.have.status(200);",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"isActive\");",
+                  "    pm.expect(body).to.have.property(\"usage\");",
+                  "});",
+                  "pm.test(\"Response time is under 5000ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/stripe/subscription-status?userId={{test_user_no_sub_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "stripe", "subscription-status"],
+              "query": [
+                {"key": "userId", "value": "{{test_user_no_sub_id}}"}
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Collection 5 - Usage",
+      "item": [
+        {
+          "name": "Authenticate",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Auth token obtained\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.environment.set(\"id_token\", pm.response.json().idToken);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"{{test_user_email}}\", \"password\": \"{{test_user_password}}\", \"returnSecureToken\": true}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "url": {
+              "raw": "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={{firebase_api_key}}",
+              "protocol": "https",
+              "host": ["identitytoolkit", "googleapis", "com"],
+              "path": ["v1", "accounts:signInWithPassword"],
+              "query": [
+                {"key": "key", "value": "{{firebase_api_key}}"}
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get usage (authenticated)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response time is under 2000ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "pm.test(\"Response contains usage fields\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"storageBytes\");",
+                  "    pm.expect(body).to.have.property(\"scriptCount\");",
+                  "    pm.expect(body).to.have.property(\"takeCount\");",
+                  "});",
+                  "pm.environment.unset(\"id_token\");"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {"key": "Authorization", "value": "Bearer {{id_token}}"}
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/usage",
+              "host": ["{{base_url}}"],
+              "path": ["api", "usage"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Report usage",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response time is under 2000ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "pm.test(\"Usage reported successfully\", function () {",
+                  "    pm.expect(pm.response.json()).to.have.property(\"success\", true);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userId\": \"{{test_user_id}}\", \"seconds\": 1}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "url": {
+              "raw": "{{base_url}}/api/usage/report",
+              "host": ["{{base_url}}"],
+              "path": ["api", "usage", "report"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get usage - no auth token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"No auth token returns 401\", function () {",
+                  "    // This endpoint correctly enforces server-side token verification.",
+                  "    // Unlike all other endpoints, it requires and validates an Authorization header.",
+                  "    // The contrast with /api/scripts/create, /api/session/init etc. illustrates the inconsistency.",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"Response time is under 2000ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/usage",
+              "host": ["{{base_url}}"],
+              "path": ["api", "usage"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Collection 6 - Onboarding",
+      "item": [
+        {
+          "name": "Check exemption - non-exempt email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response time is under 2000ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "pm.test(\"Non-exempt email returns exempt: false\", function () {",
+                  "    pm.expect(pm.response.json()).to.have.property(\"exempt\", false);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"non-exempt-api-test@example.com\", \"userId\": \"{{test_user_id}}\"}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "url": {
+              "raw": "{{base_url}}/api/onboarding/check-exemption",
+              "host": ["{{base_url}}"],
+              "path": ["api", "onboarding", "check-exemption"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Check exemption - missing body",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Missing body returns 400\", function () {",
+                  "    // Expected: 400 (plan noted '500 or 400').",
+                  "    // Actual: 400 { error: 'Missing email or userId' }, server validates before any external calls.",
+                  "    pm.response.to.have.status(400);",
+                  "    pm.expect(pm.response.json()).to.have.property(\"error\", \"Missing email or userId\");",
+                  "});",
+                  "pm.test(\"Response time is under 2000ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "url": {
+              "raw": "{{base_url}}/api/onboarding/check-exemption",
+              "host": ["{{base_url}}"],
+              "path": ["api", "onboarding", "check-exemption"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

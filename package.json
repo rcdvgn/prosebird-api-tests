@@ -1,0 +1,9 @@
+{
+  "name": "prosebird-api-tests",
+  "version": "1.0.0",
+  "description": "Postman + Newman API test suite for Prosebird's REST endpoints",
+  "scripts": {
+    "test:local": "newman run collections/prosebird-api.postman_collection.json -e environments/local.postman_environment.json -r htmlextra --reporter-htmlextra-export reports/report.html",
+    "test:prod": "newman run collections/prosebird-api.postman_collection.json -e environments/production.postman_environment.json -r htmlextra --reporter-htmlextra-export reports/report.html"
+  }
+}
