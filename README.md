@@ -4,6 +4,8 @@ API test suite for [Prosebird](https://prosebird.com), a web teleprompter applic
 
 I built and shipped Prosebird without a test suite, then came back to add API coverage over a weekend. The goal was to document actual endpoint behavior against existing behavior rather than a written spec. One of the endpoints had more to document than I anticipated.
 
+**[View latest report →](https://rcdvgn.github.io/prosebird-api-tests/)**
+
 ## Tested Against
 
 Prosebird [`df5c8ef`](https://github.com/rcdvgn/prosebird/commit/df5c8ef)
